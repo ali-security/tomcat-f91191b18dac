@@ -60,6 +60,9 @@ public class Http2Protocol implements UpgradeProtocol {
     // default defined above.
     private int initialWindowSize = DEFAULT_INITIAL_WINDOW_SIZE;
     private int overheadResetFactor = DEFAULT_OVERHEAD_RESET_FACTOR;
+    // Limits
+    private int maxHeaderCount = Constants.DEFAULT_MAX_HEADER_COUNT;
+    private int maxHeaderSize = Constants.DEFAULT_MAX_HEADER_SIZE;
 
     @Override
     public String getHttpUpgradeName(boolean isSSLEnabled) {
@@ -100,6 +103,8 @@ public class Http2Protocol implements UpgradeProtocol {
         result.setMaxConcurrentStreamExecution(getMaxConcurrentStreamExecution());
         result.setInitialWindowSize(getInitialWindowSize());
         result.setOverheadResetFactor(getOverheadResetFactor());
+        result.setMaxHeaderCount(getMaxHeaderCount());
+        result.setMaxHeaderSize(getMaxHeaderSize());
 
         return result;
     }
@@ -198,5 +203,25 @@ public class Http2Protocol implements UpgradeProtocol {
         } else {
             this.overheadResetFactor = overheadResetFactor;
         }
+    }
+
+
+    public void setMaxHeaderCount(int maxHeaderCount) {
+        this.maxHeaderCount = maxHeaderCount;
+    }
+
+
+    public int getMaxHeaderCount() {
+        return maxHeaderCount;
+    }
+
+
+    public void setMaxHeaderSize(int maxHeaderSize) {
+        this.maxHeaderSize = maxHeaderSize;
+    }
+
+
+    public int getMaxHeaderSize() {
+        return maxHeaderSize;
     }
 }
