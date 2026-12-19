@@ -984,4 +984,49 @@ public class TestRealmBase {
         constraints = mapRealm.findSecurityConstraints(request, context);
         Assert.assertFalse(mapRealm.hasResourcePermission(request, response, constraints, null));
     }
+
+
+    /*
+     * Bug 62067 / CVE-2018-1304: a security constraint mapped to the context
+     * root using the URL pattern "" must be applied to requests for the
+     * context root.
+     */
+    @Test
+    public void testContextRootConstraint() throws IOException {
+        SecurityConstraint constraint = new SecurityConstraint();
+        SecurityCollection collection = new SecurityCollection();
+        collection.addPattern("");
+        constraint.addCollection(collection);
+        // Empty auth -> deny
+        constraint.setAuthConstraint(true);
+
+        TesterMapRealm mapRealm = new TesterMapRealm();
+        Response response = new TesterResponse();
+
+        // Request for the context root
+        TesterRequest request = new TesterRequest("/");
+        Context context = request.getContext();
+        request.getMappingData().context = context;
+        context.addConstraint(constraint);
+
+        SecurityConstraint[] constraints =
+                mapRealm.findSecurityConstraints(request, context);
+        Assert.assertNotNull(constraints);
+        Assert.assertEquals(1, constraints.length);
+        Assert.assertFalse(mapRealm.hasResourcePermission(
+                request, response, constraints, null));
+
+        // Empty request path is treated as the context root
+        request = new TesterRequest("");
+        constraints = mapRealm.findSecurityConstraints(request, context);
+        Assert.assertNotNull(constraints);
+        Assert.assertEquals(1, constraints.length);
+        Assert.assertFalse(mapRealm.hasResourcePermission(
+                request, response, constraints, null));
+
+        // Other paths are not covered by the context root constraint
+        request = new TesterRequest("/index.html");
+        constraints = mapRealm.findSecurityConstraints(request, context);
+        Assert.assertNull(constraints);
+    }
 }
